@@ -13,6 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompactAllToolsStrip } from '../components/CompactAllToolsStrip';
+import { DesktopHeroIllustration } from '../components/DesktopHeroIllustration';
 import { FaqSection } from '../components/FaqSection';
 import { HomepageFeatureSections } from '../components/HomepageFeatureSections';
 import { ToolCard } from '../components/ToolCard';
@@ -108,83 +109,133 @@ export function HomePage() {
   return (
     <main>
       {/* =================================================================
-          1. EXACT OPEN-CANVAS OPENING SCREEN (MATCHES REFERENCE PREVIEW)
+          1. RESPONSIVE HERO SPLIT:
+             - Desktop (lg+): Smallpdf-inspired 2-column hero (left-aligned copy + right airy workspace visual)
+             - Mobile (<lg): Exact plain open-canvas screen (NO side visual)
          ================================================================= */}
       <section
         className={`flex flex-col justify-center bg-white transition-all dark:bg-[#0B1120] ${
           normalizedQuery
             ? 'py-10 sm:py-12'
-            : 'min-h-[calc(100svh-4rem)] pb-12 pt-10 sm:py-20'
+            : 'min-h-[calc(100svh-4rem)] pb-12 pt-10 lg:min-h-[600px] lg:py-20'
         }`}
       >
-        <div className="mx-auto w-full max-w-md px-6 sm:max-w-xl sm:px-6">
-          {/* Headline & Subtitle (Left-aligned on mobile, centered on larger screens) */}
-          <div className="text-start sm:text-center">
-            <h1 className="font-display text-[30px] font-extrabold leading-[1.16] tracking-tight text-[#1A1A1A] sm:text-5xl dark:text-white [text-wrap:balance]">
-              {t.tagline}
-            </h1>
+        <div className="mx-auto w-full max-w-md px-6 sm:max-w-xl lg:max-w-7xl lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            {/* LEFT COLUMN (Mobile full-width open canvas / Desktop left-aligned column) */}
+            <div className="text-start">
+              <h1 className="font-display text-[30px] font-extrabold leading-[1.15] tracking-tight text-[#1A1A1A] sm:text-4xl lg:text-[52px] lg:leading-[1.08] dark:text-white [text-wrap:balance]">
+                {t.tagline}
+              </h1>
 
-            <p className="mt-4 text-[14.5px] leading-relaxed text-[#5F6368] sm:mx-auto sm:max-w-lg sm:text-base dark:text-slate-400">
-              All the tools you need for productivity, design, and development — fast, simple, and free.
-            </p>
-          </div>
+              <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-[#5F6368] sm:text-base lg:mt-5 lg:text-lg dark:text-slate-400">
+                All the tools you need for productivity, design, and development — fast, simple, and free.
+              </p>
 
-          {/* Clean Elevated Search Bar */}
-          <div className="relative mt-7">
-            <Search
-              className="pointer-events-none absolute start-4 top-1/2 h-[19px] w-[19px] -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search for a tool..."
-              aria-label={t.searchPlaceholder}
-              className="h-[52px] w-full rounded-2xl border border-slate-300/80 bg-[#F7F8FA] ps-12 pe-11 text-[15px] text-slate-900 shadow-[0_6px_22px_rgba(15,23,42,0.08)] transition-all placeholder:text-slate-500 focus:border-[#3168F6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3168F6]/12 dark:border-slate-700/90 dark:bg-slate-900 dark:text-white dark:shadow-black/35 dark:placeholder:text-slate-400"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label={t.clearSearch}
-                className="absolute end-3.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {/* Rounded Elevated Search Input */}
+              <div className="relative mt-7 max-w-lg">
+                <Search
+                  className="pointer-events-none absolute start-4 top-1/2 h-[19px] w-[19px] -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search for a tool..."
+                  aria-label={t.searchPlaceholder}
+                  className="h-[52px] w-full rounded-2xl border border-slate-300/80 bg-[#F7F8FA] ps-12 pe-12 text-[15px] text-slate-900 shadow-[0_6px_22px_rgba(15,23,42,0.08)] transition-all placeholder:text-slate-500 focus:border-[#3168F6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#3168F6]/12 dark:border-slate-700/90 dark:bg-slate-900 dark:text-white dark:shadow-black/35 dark:placeholder:text-slate-400"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label={t.clearSearch}
+                    className="absolute end-3.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <kbd className="pointer-events-none hidden lg:inline-flex absolute end-4 top-1/2 -translate-y-1/2 items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
+                    /
+                  </kbd>
+                )}
+              </div>
+
+              {!normalizedQuery && (
+                <>
+                  {/* MOBILE-ONLY: Exact 2-Button Soft Pair (PDF Tools & Image Tools) + Centered CTA */}
+                  <div className="lg:hidden">
+                    <div className="mt-14 flex items-center justify-center gap-3.5">
+                      <Link
+                        to="/all-tools?category=pdf"
+                        className="inline-flex h-10 items-center justify-center rounded-xl bg-[#D8E7FF] px-5 text-[14px] font-medium text-[#4A74B8] transition-colors hover:bg-[#C6DDFF] whitespace-nowrap dark:bg-[#1E88E5]/20 dark:text-[#93C5FD] dark:hover:bg-[#1E88E5]/30"
+                      >
+                        PDF Tools
+                      </Link>
+                      <Link
+                        to="/all-tools?category=image"
+                        className="inline-flex h-10 items-center justify-center rounded-xl bg-[#E3DAFF] px-5 text-[14px] font-medium text-[#6B4EC4] transition-colors hover:bg-[#D7C9FF] whitespace-nowrap dark:bg-[#8E24AA]/25 dark:text-[#D8B4FE] dark:hover:bg-[#8E24AA]/35"
+                      >
+                        Image Tools
+                      </Link>
+                    </div>
+
+                    <div className="mt-16 text-center">
+                      <Link
+                        to="/all-tools"
+                        className="inline-flex h-[52px] min-w-[228px] items-center justify-center rounded-2xl bg-[#3168F6] px-10 text-[15.5px] font-semibold text-white shadow-[0_10px_24px_rgba(49,104,246,0.34)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#2557D6] active:translate-y-0 whitespace-nowrap"
+                      >
+                        Explore All Tools
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* DESKTOP-ONLY (lg+): Primary Blue CTA + Quick Category Chips Left-Aligned */}
+                  <div className="hidden lg:block">
+                    <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                      <Link
+                        to="/all-tools"
+                        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#3168F6] px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(49,104,246,0.28)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#2557D6] whitespace-nowrap shrink-0"
+                      >
+                        <span>Explore All Tools</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Zero Login · 100% Client-Side · Free Forever
+                      </span>
+                    </div>
+
+                    {/* Desktop Quick Category Shortcuts */}
+                    <div className="mt-6 flex flex-wrap items-center gap-2">
+                      {CATEGORIES.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          to={`/all-tools?category=${cat.id}`}
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0 ${cat.accentSoftBg} ${cat.accentText}`}
+                        >
+                          <span
+                            className={`inline-flex h-4 w-4 items-center justify-center rounded ${cat.solidBg} ${cat.solidText}`}
+                          >
+                            <CategoryQuickIcon id={cat.id} />
+                          </span>
+                          <span>{t[cat.shortNameKey]}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* RIGHT COLUMN (Desktop ONLY — strictly hidden on Mobile) */}
+            {!normalizedQuery && (
+              <div className="hidden lg:flex items-center justify-center">
+                <DesktopHeroIllustration />
+              </div>
             )}
           </div>
-
-          {!normalizedQuery && (
-            <>
-              {/* Clean 2-Button Quick Pair (PDF Tools & Image Tools) matching exact reference */}
-              <div className="mt-14 flex items-center justify-center gap-3.5 sm:mt-16">
-                <Link
-                  to="/all-tools?category=pdf"
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-[#D8E7FF] px-5 text-[14px] font-medium text-[#4A74B8] transition-colors hover:bg-[#C6DDFF] whitespace-nowrap dark:bg-[#1E88E5]/20 dark:text-[#93C5FD] dark:hover:bg-[#1E88E5]/30"
-                >
-                  PDF Tools
-                </Link>
-                <Link
-                  to="/all-tools?category=image"
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-[#E3DAFF] px-5 text-[14px] font-medium text-[#6B4EC4] transition-colors hover:bg-[#D7C9FF] whitespace-nowrap dark:bg-[#8E24AA]/25 dark:text-[#D8B4FE] dark:hover:bg-[#8E24AA]/35"
-                >
-                  Image Tools
-                </Link>
-              </div>
-
-              {/* Generous Open Space + Centered Primary "Explore All Tools" CTA */}
-              <div className="mt-16 text-center sm:mt-20">
-                <Link
-                  to="/all-tools"
-                  className="inline-flex h-[52px] min-w-[228px] items-center justify-center rounded-2xl bg-[#3168F6] px-10 text-[15.5px] font-semibold text-white shadow-[0_10px_24px_rgba(49,104,246,0.34)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#2557D6] active:translate-y-0 whitespace-nowrap"
-                >
-                  Explore All Tools
-                </Link>
-              </div>
-            </>
-          )}
         </div>
       </section>
 
@@ -237,7 +288,6 @@ export function HomePage() {
         <>
           {/* =================================================================
               2. BELOW THE FOLD: ALL 5 CATEGORY BUTTONS + POPULAR & MOBILE STACKS
-                 (Scrolled cleanly below the opening hero screen)
              ================================================================= */}
           <section
             id="popular-tools"
@@ -246,14 +296,14 @@ export function HomePage() {
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-2xl text-center">
                 <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl dark:text-white [text-wrap:balance]">
-                  Browse by Category
+                  Most Popular Smart Tools
                 </h2>
                 <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400">
                   5 color-coded browser suites—zero login, instant, and 100% private on your device.
                 </p>
               </div>
 
-              {/* All 5 Color-Coded Category Quick Buttons placed cleanly below the fold */}
+              {/* All 5 Color-Coded Category Quick Buttons below the fold */}
               <div
                 aria-label="All 5 tool categories"
                 className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-2.5"

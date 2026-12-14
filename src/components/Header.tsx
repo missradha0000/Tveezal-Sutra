@@ -3,10 +3,12 @@ import {
   ArrowRight,
   Calculator,
   Check,
+  ChevronDown,
   ChevronRight,
   FileText,
   Globe,
   Image,
+  LayoutGrid,
   Menu,
   Moon,
   Search,
@@ -15,13 +17,23 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
 import { CATEGORIES, type CategoryId } from '../data/categories';
 import { getToolsByCategory } from '../data/tools';
 import { BrandMonogram } from './BrandLogo';
+import { ToolIcon } from './ToolIcon';
+
+/** Five direct popular tool quick-launch links shown in desktop top navigation */
+const DESKTOP_QUICK_TOOLS = [
+  { slug: 'merge-pdf', label: 'Merge PDF' },
+  { slug: 'compress-pdf', label: 'Compress PDF' },
+  { slug: 'ai-background-remover', label: 'AI BG Remover' },
+  { slug: 'gst-calculator', label: 'GST Calculator' },
+  { slug: 'custom-qr-code-generator', label: 'QR Generator' },
+];
 
 function CategoryBadgeIcon({ id }: { id: CategoryId }) {
   switch (id) {
@@ -43,38 +55,66 @@ export function Header() {
   const { t, lang, setLang, languages, currentLanguage } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerView, setDrawerView] = useState<'main' | 'languages'>('main');
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [langPopoverOpen, setLangPopoverOpen] = useState(false);
   const [langQuery, setLangQuery] = useState('');
+  const megaMenuCloseTimer = useRef<number | null>(null);
+  const langPopoverRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Close drawer & reset sub-view on route change
+  // Close all menus on route change
   useEffect(() => {
     setDrawerOpen(false);
     setDrawerView('main');
-  }, [location.pathname, location.hash]);
+    setMegaMenuOpen(false);
+    setLangPopoverOpen(false);
+  }, [location.pathname, location.hash, location.search]);
 
-  // Lock body scroll & close on Escape when drawer is open
+  // Lock body scroll & close on Escape for drawer / mega-menu / popover
   useEffect(() => {
-    if (!drawerOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!drawerOpen && !megaMenuOpen && !langPopoverOpen) return;
+
+    const prevOverflow = drawerOpen ? document.body.style.overflow : '';
+    if (drawerOpen) {
+      document.body.style.overflow = 'hidden';
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (drawerView === 'languages') {
-          setDrawerView('main');
-        } else {
-          setDrawerOpen(false);
+        if (megaMenuOpen) setMegaMenuOpen(false);
+        if (langPopoverOpen) setLangPopoverOpen(false);
+        if (drawerOpen) {
+          if (drawerView === 'languages') {
+            setDrawerView('main');
+          } else {
+            setDrawerOpen(false);
+          }
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      if (drawerOpen) document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [drawerOpen, drawerView]);
+  }, [drawerOpen, drawerView, megaMenuOpen, langPopoverOpen]);
+
+  // Close desktop language popover on outside click
+  useEffect(() => {
+    if (!langPopoverOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        langPopoverRef.current &&
+        !langPopoverRef.current.contains(e.target as Node)
+      ) {
+        setLangPopoverOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [langPopoverOpen]);
 
   const filteredLanguages = useMemo(() => {
     const q = langQuery.trim().toLowerCase();
@@ -87,7 +127,23 @@ export function Header() {
     );
   }, [langQuery, languages]);
 
+  const cancelMegaClose = () => {
+    if (megaMenuCloseTimer.current !== null) {
+      window.clearTimeout(megaMenuCloseTimer.current);
+      megaMenuCloseTimer.current = null;
+    }
+  };
+
+  const scheduleMegaClose = () => {
+    cancelMegaClose();
+    megaMenuCloseTimer.current = window.setTimeout(() => {
+      setMegaMenuOpen(false);
+    }, 150);
+  };
+
   const openDrawer = () => {
+    setMegaMenuOpen(false);
+    setLangPopoverOpen(false);
     setDrawerView('main');
     setLangQuery('');
     setDrawerOpen(true);
@@ -100,47 +156,79 @@ export function Header() {
 
   const handleCategoryJump = (categoryId: CategoryId) => {
     closeDrawer();
+    setMegaMenuOpen(false);
     navigate(`/all-tools?category=${categoryId}`);
   };
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 border-b border-slate-100 bg-white/95 shadow-[0_2px_12px_rgba(15,23,42,0.05)] backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0B1120]/95 dark:shadow-none">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-6 lg:gap-8 lg:px-8">
-          {/* Zone 1: Brand Wordmark */}
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5]"
-          >
-            <BrandMonogram size={32} />
-            <span className="font-display text-[19px] font-bold tracking-tight text-slate-900 dark:text-white">
-              Tveezal Sutra
-            </span>
-          </Link>
+      <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-100 bg-white/95 shadow-[0_2px_12px_rgba(15,23,42,0.05)] backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0B1120]/95 dark:shadow-none">
+        <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
+          {/* LEFT EDGE: Brand Wordmark + Desktop "Tools ▾" Mega-Menu Trigger */}
+          <div className="flex items-center gap-4 lg:gap-5 shrink-0">
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5]"
+            >
+              <BrandMonogram size={32} />
+              <span className="font-display text-[19px] font-bold tracking-tight text-slate-900 dark:text-white">
+                Tveezal Sutra
+              </span>
+            </Link>
 
-          {/* Zone 2: Clean Desktop Category Navigation */}
-          <nav
-            aria-label="Primary tool categories"
-            className="hidden lg:flex items-center gap-7"
-          >
-            {CATEGORIES.map((cat) => (
+            {/* Desktop "Tools ▾" Grid Button (md and above) */}
+            <div
+              className="hidden md:block"
+              onMouseEnter={() => {
+                cancelMegaClose();
+                setLangPopoverOpen(false);
+                setMegaMenuOpen(true);
+              }}
+              onMouseLeave={scheduleMegaClose}
+            >
               <button
-                key={cat.id}
                 type="button"
-                onClick={() => handleCategoryJump(cat.id)}
-                className="group relative py-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5] rounded dark:text-slate-300 dark:hover:text-white cursor-pointer"
+                aria-expanded={megaMenuOpen}
+                aria-haspopup="true"
+                onClick={() => {
+                  setLangPopoverOpen(false);
+                  setMegaMenuOpen((prev) => !prev);
+                }}
+                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5] ${
+                  megaMenuOpen
+                    ? 'border-[#1E88E5]/25 bg-[#E8F1FE] text-[#1E88E5] dark:border-[#1E88E5]/40 dark:bg-[#1E88E5]/20 dark:text-[#60A5FA]'
+                    : 'border-slate-200/90 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800'
+                }`}
               >
-                <span>{t[cat.shortNameKey]}</span>
-                <span
-                  className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full transition-transform duration-150 group-hover:scale-x-100"
-                  style={{ backgroundColor: cat.hex }}
+                <LayoutGrid className="h-4 w-4" strokeWidth={2.2} />
+                <span>Tools</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                    megaMenuOpen ? 'rotate-180' : ''
+                  }`}
                 />
               </button>
+            </div>
+          </div>
+
+          {/* CENTER AREA (Desktop lg+): 5 Direct Popular Tool Quick-Launch Shortcuts */}
+          <nav
+            aria-label="Popular quick-launch tools"
+            className="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-9"
+          >
+            {DESKTOP_QUICK_TOOLS.map((item) => (
+              <Link
+                key={item.slug}
+                to={`/tools/${item.slug}`}
+                className="text-sm font-medium text-slate-700 transition-colors hover:text-[#1E88E5] whitespace-nowrap shrink-0 dark:text-slate-300 dark:hover:text-[#60A5FA]"
+              >
+                {item.label}
+              </Link>
             ))}
           </nav>
 
-          {/* Zone 3: Clean Light/Dark Toggle & Menu Button */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* RIGHT ZONE: Light/Dark Toggle, Desktop Language Selector, Menu Icon (Zero Login/Pricing) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -158,6 +246,75 @@ export function Header() {
               )}
             </button>
 
+            {/* Desktop 30-Language Selector Dropdown (md and above) */}
+            <div className="relative hidden md:block" ref={langPopoverRef}>
+              <button
+                type="button"
+                aria-expanded={langPopoverOpen}
+                aria-haspopup="listbox"
+                aria-label={t.languageTitle}
+                onClick={() => {
+                  setMegaMenuOpen(false);
+                  setLangQuery('');
+                  setLangPopoverOpen((prev) => !prev);
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <Globe className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                <span className="uppercase">{currentLanguage.code}</span>
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              </button>
+
+              {langPopoverOpen && (
+                <div className="absolute end-0 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/50">
+                  <div className="border-b border-slate-100 p-2.5 dark:border-slate-800">
+                    <div className="relative">
+                      <Search
+                        className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        value={langQuery}
+                        onChange={(e) => setLangQuery(e.target.value)}
+                        placeholder={t.searchLanguagePlaceholder}
+                        autoFocus
+                        className="w-full rounded-xl bg-slate-100 py-2 ps-8 pe-3 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E88E5] dark:bg-slate-800 dark:text-white dark:focus:bg-slate-950"
+                      />
+                    </div>
+                  </div>
+                  <div className="max-h-72 space-y-0.5 overflow-y-auto p-1.5">
+                    {filteredLanguages.map((item) => {
+                      const active = item.code === lang;
+                      return (
+                        <button
+                          key={item.code}
+                          type="button"
+                          onClick={() => {
+                            setLang(item.code);
+                            setLangPopoverOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#1E88E5]/12 font-bold text-[#1E88E5] dark:bg-[#1E88E5]/20 dark:text-[#60A5FA]'
+                              : 'font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {item.nativeName}{' '}
+                            <span className="text-slate-400 dark:text-slate-500">
+                              · {item.name}
+                            </span>
+                          </span>
+                          {active && <Check className="h-3.5 w-3.5 shrink-0 ms-2" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={openDrawer}
@@ -169,9 +326,92 @@ export function Header() {
             </button>
           </div>
         </div>
+
+        {/* =================================================================
+            DESKTOP FULL-WIDTH 5-COLUMN MEGA-MENU (ALL 50 TOOLS)
+           ================================================================= */}
+        {megaMenuOpen && (
+          <div className="hidden md:block">
+            {/* Soft dark scrim backdrop below header */}
+            <div
+              className="fixed inset-x-0 bottom-0 top-16 z-40 bg-slate-950/35 backdrop-blur-[1px]"
+              onClick={() => setMegaMenuOpen(false)}
+              aria-hidden="true"
+            />
+
+            {/* Full-Width 5-Column Tool Directory Surface */}
+            <div
+              role="region"
+              aria-label="All 50 tools mega-menu"
+              onMouseEnter={cancelMegaClose}
+              onMouseLeave={scheduleMegaClose}
+              className="fixed inset-x-0 top-16 z-50 max-h-[calc(100vh-4.5rem)] overflow-y-auto border-b border-slate-200/90 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-[#0F172A] dark:shadow-black/60"
+            >
+              <div className="w-full px-4 py-7 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-3 lg:grid-cols-5">
+                  {CATEGORIES.map((cat) => {
+                    const catTools = getToolsByCategory(cat.id);
+                    return (
+                      <div key={cat.id}>
+                        <Link
+                          to={`/all-tools?category=${cat.id}`}
+                          onClick={() => setMegaMenuOpen(false)}
+                          className={`inline-flex items-center gap-1.5 font-display text-xs font-extrabold tracking-wide transition-opacity hover:opacity-80 ${cat.accentText}`}
+                        >
+                          <span>{t[cat.nameKey]}</span>
+                          <span className="font-mono text-[11px] font-medium tabular-nums opacity-70">
+                            ({catTools.length})
+                          </span>
+                        </Link>
+
+                        <ul className="mt-3 space-y-1">
+                          {catTools.map((tool) => (
+                            <li key={tool.slug}>
+                              <Link
+                                to={`/tools/${tool.slug}`}
+                                onClick={() => setMegaMenuOpen(false)}
+                                className="group flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-100/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
+                              >
+                                <span
+                                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-transform duration-150 group-hover:scale-105 ${cat.solidBg} ${cat.solidText}`}
+                                >
+                                  <ToolIcon
+                                    name={tool.icon}
+                                    className="h-3.5 w-3.5"
+                                    strokeWidth={2.3}
+                                  />
+                                </span>
+                                <span className="truncate">{tool.name}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Clean Mega-Menu Bottom Bar */}
+                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
+                  <span className="font-medium text-slate-500 dark:text-slate-400">
+                    100% client-side browser tools · Zero login · Free forever
+                  </span>
+                  <Link
+                    to="/all-tools"
+                    onClick={() => setMegaMenuOpen(false)}
+                    className="inline-flex items-center gap-1.5 font-bold text-[#1E88E5] hover:underline dark:text-[#60A5FA]"
+                  >
+                    <span>Explore All 50 Tools</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Sleek Modern Slide-Over Drawer (Zero Boxy Grid Clutter) */}
+      {/* Sleek Modern Slide-Over Drawer (Mobile + Full Menu Access) */}
       {drawerOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end"
@@ -229,7 +469,7 @@ export function Header() {
                   <Link
                     to="/all-tools"
                     onClick={closeDrawer}
-                    className="flex w-full items-center justify-between rounded-2xl bg-[#1E88E5] px-4 py-3.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#1976D2]"
+                    className="flex w-full items-center justify-between rounded-2xl bg-[#3168F6] px-4 py-3.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#2557D6]"
                   >
                     <span>Explore All 50 Tools</span>
                     <ArrowRight className="h-4 w-4" />
@@ -272,7 +512,7 @@ export function Header() {
                     </div>
                   </div>
 
-                  {/* Clean Language Picker Trigger Row (opens dedicated clean list) */}
+                  {/* Clean Language Picker Trigger Row */}
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
                     <button
                       type="button"
