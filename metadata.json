@@ -1,0 +1,6 @@
+{
+  "name": "Tveezal Sutra",
+  "description": "Every Smart Tool You Need, in One Place. A 100% client-side, zero-login browser utility suite featuring 50 color-coded tools across PDF, Image & AI Vision, Smart Text, Finance, and Daily Developer Utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
