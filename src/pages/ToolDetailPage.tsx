@@ -116,8 +116,8 @@ export function ToolDetailPage() {
       {/* =================================================================
           TOP: TOOL TITLE (H1), 1-LINE SUBTITLE & PURE SOLID WORKSPACE BOX
          ================================================================= */}
-      <section className="bg-white pb-20 pt-8 sm:pb-24 sm:pt-10 dark:bg-[#0B1120]">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <section className="bg-white pb-16 pt-8 sm:pb-20 sm:pt-10 dark:bg-[#0B1120]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           {/* Quiet Breadcrumb Trail */}
           <nav
             aria-label="Breadcrumb"
@@ -140,18 +140,18 @@ export function ToolDetailPage() {
             <span className="text-slate-800 dark:text-slate-200">{tool.name}</span>
           </nav>
 
-          {/* Centered H1 & 1-Line Subtitle */}
-          <div className="mx-auto mt-6 max-w-2xl text-center">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl dark:text-white [text-wrap:balance]">
+          {/* Centered H1 & 1-Line Subtitle with clean separation above workspace */}
+          <div className="mx-auto mt-5 max-w-3xl text-center">
+            <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[42px] dark:text-white [text-wrap:balance]">
               {tool.name}
             </h1>
-            <p className="mt-3.5 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+            <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
               {tool.shortDesc}
             </p>
           </div>
 
-          {/* Pure Solid Elevated Workspace Card (NO dotted/dashed borders) */}
-          <div className="mt-10">
+          {/* Wide, Sleek Solid Workspace Container (NO dotted/dashed borders) */}
+          <div className="mt-8 sm:mt-10">
             {RegisteredEngine ? (
               <RegisteredEngine tool={tool} />
             ) : (

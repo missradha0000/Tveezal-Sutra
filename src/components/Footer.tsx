@@ -2,7 +2,7 @@ import { Globe } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../context/I18nContext';
 import { CATEGORIES } from '../data/categories';
-import { BrandMonogram } from './BrandLogo';
+import { BrandMonogram, BrandWordmark } from './BrandLogo';
 
 const POPULAR_PDF_IMAGE_LINKS = [
   { slug: 'merge-pdf', label: 'Merge PDF' },
@@ -33,10 +33,8 @@ export function Footer() {
           {/* Column 1: Brand Identity */}
           <div className="lg:col-span-4">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <BrandMonogram size={30} />
-              <span className="font-display text-lg font-extrabold tracking-tight text-slate-950 dark:text-white">
-                Tveezal Sutra
-              </span>
+              <BrandMonogram size={36} />
+              <BrandWordmark />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {t.tagline} {t.footerPrivacyLine}

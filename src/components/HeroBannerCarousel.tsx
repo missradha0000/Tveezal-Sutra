@@ -1,25 +1,23 @@
-import { ArrowRight, Check, Download } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import heroShowcaseImg from '../assets/images/hero_tools_showcase_1797232182257.jpg';
 import { useI18n } from '../context/I18nContext';
 import { CATEGORIES } from '../data/categories';
 import { TOOLS_BY_SLUG } from '../data/tools';
-import { downloadRasterImage } from '../utils/downloadAsset';
 import { ToolIcon } from './ToolIcon';
 
-const HERO_SHOWCASE_IMG =
-  '/src/assets/images/hero_tools_showcase_1797232182257.jpg';
+const HERO_SHOWCASE_IMG = heroShowcaseImg;
 
 /**
  * Desktop-only floating hero showcase card (hidden on mobile screens):
- * Features our downloadable Swiss geometric suite visual, bold solid central icon,
+ * Features our Swiss geometric suite visual, bold solid central icon,
  * direct tool CTA, and smooth 5-color suite switcher.
  */
 export function HeroBannerCarousel() {
   const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
 
   useEffect(() => {
     if (isPaused) return;
@@ -36,15 +34,6 @@ export function HeroBannerCarousel() {
 
   const current = CATEGORIES[activeIndex];
   const featuredTool = TOOLS_BY_SLUG[current.featuredSlug];
-
-  const handleDownloadArtwork = async () => {
-    await downloadRasterImage(
-      HERO_SHOWCASE_IMG,
-      'tveezal-sutra-suite-showcase.jpg',
-    );
-    setDownloaded(true);
-    window.setTimeout(() => setDownloaded(false), 1800);
-  };
 
   return (
     <div
@@ -64,7 +53,7 @@ export function HeroBannerCarousel() {
 
       {/* Crisp Elevated Surface */}
       <div className="relative overflow-hidden rounded-[28px] border border-slate-200/85 bg-white shadow-xl shadow-slate-900/[0.06] dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
-        {/* Clean Downloadable Hero Artwork Header */}
+        {/* Clean Hero Artwork Header */}
         <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-100 bg-[#F4F7FB] dark:border-slate-800 dark:bg-slate-950">
           <img
             src={HERO_SHOWCASE_IMG}
@@ -72,25 +61,6 @@ export function HeroBannerCarousel() {
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
-          <button
-            type="button"
-            onClick={handleDownloadArtwork}
-            aria-label="Download hero showcase visual"
-            title="Download visual"
-            className="absolute bottom-3 end-3 inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 text-[11px] font-bold text-slate-900 shadow-xs backdrop-blur-xs transition-colors hover:bg-white cursor-pointer dark:border-slate-700 dark:bg-slate-900/95 dark:text-white dark:hover:bg-slate-800"
-          >
-            {downloaded ? (
-              <>
-                <Check className="h-3 w-3 text-[#43A047]" aria-hidden="true" />
-                <span>Saved</span>
-              </>
-            ) : (
-              <>
-                <Download className="h-3 w-3" aria-hidden="true" />
-                <span>Download</span>
-              </>
-            )}
-          </button>
         </div>
 
         {/* Active Suite Highlight Body */}

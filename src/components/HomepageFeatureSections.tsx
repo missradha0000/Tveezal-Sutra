@@ -1,13 +1,13 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import everyDeviceImg from '../assets/images/feature_every_device_1797232182069.jpg';
+import instantWorkflowImg from '../assets/images/feature_instant_workflow_1797232181511.jpg';
+import localPrivacyImg from '../assets/images/feature_local_privacy_1797232180542.jpg';
 import { DownloadableImageFigure } from './DownloadableImageFigure';
 
-const LOCAL_PRIVACY_IMG =
-  '/src/assets/images/feature_local_privacy_1797232180542.jpg';
-const INSTANT_WORKFLOW_IMG =
-  '/src/assets/images/feature_instant_workflow_1797232181511.jpg';
-const EVERY_DEVICE_IMG =
-  '/src/assets/images/feature_every_device_1797232182069.jpg';
+const LOCAL_PRIVACY_IMG = localPrivacyImg;
+const INSTANT_WORKFLOW_IMG = instantWorkflowImg;
+const EVERY_DEVICE_IMG = everyDeviceImg;
 
 /**
  * Clean, generously spaced Smallpdf-style alternating editorial sections:

@@ -109,3 +109,26 @@ export function BrandMonogram({
 
   return svg;
 }
+
+interface BrandWordmarkProps {
+  size?: 'sm' | 'md';
+}
+
+/**
+ * Stacked two-line Tveezal / Sutra wordmark matching the Primary Logo sheet.
+ */
+export function BrandWordmark({ size = 'md' }: BrandWordmarkProps) {
+  const textClass =
+    size === 'sm'
+      ? 'text-[14.5px] leading-[0.98]'
+      : 'text-[16.5px] sm:text-[17.5px] leading-[0.96]';
+
+  return (
+    <span
+      className={`flex flex-col font-display font-extrabold tracking-tight text-slate-950 dark:text-white ${textClass}`}
+    >
+      <span>Tveezal</span>
+      <span>Sutra</span>
+    </span>
+  );
+}

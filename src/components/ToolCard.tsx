@@ -8,15 +8,12 @@ import { ToolIcon } from './ToolIcon';
 interface ToolCardProps {
   tool: ToolDefinition;
   showCategoryLabel?: boolean;
-  /** Retained for backwards compatibility across callers; card stays compact & uniform */
   showActionButton?: boolean;
 }
 
 /**
- * Uniform horizontal/compact tool card across both desktop and mobile:
- * - Left: Bold solid category-colored rounded icon badge
- * - Middle: Tool title + crisp 1–2 line subtitle
- * - Right: Subtle chevron disclosure arrow
+ * Consistent horizontal/compact tool card across Mobile, Tablet, and Desktop
+ * with crisp, structured rectangular corners and clearly defined edges.
  */
 export function ToolCard({
   tool,
@@ -28,11 +25,11 @@ export function ToolCard({
   return (
     <Link
       to={`/tools/${tool.slug}`}
-      className={`group flex min-h-[78px] items-center gap-3.5 rounded-2xl border border-slate-200/85 bg-white px-4 py-3.5 shadow-xs transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:hover:shadow-black/35 dark:focus-visible:ring-offset-[#0B1120] ${category.accentBorderHover} ${category.accentRing}`}
+      className={`group flex min-h-[78px] items-center gap-3.5 rounded-lg border border-slate-200 bg-white px-4 py-3.5 shadow-xs transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-slate-700/90 dark:bg-slate-900 dark:hover:shadow-black/40 dark:focus-visible:ring-offset-[#0B1120] ${category.accentBorderHover} ${category.accentRing}`}
     >
-      {/* Left: Bold Solid Category Icon Badge */}
+      {/* Left: Bold Solid Category Icon Badge with Crisp Corners */}
       <span
-        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-xs transition-transform duration-150 group-hover:scale-105 ${category.solidBg} ${category.solidText}`}
+        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md shadow-xs transition-transform duration-150 group-hover:scale-105 ${category.solidBg} ${category.solidText}`}
       >
         <ToolIcon name={tool.icon} className="h-5 w-5" />
       </span>
@@ -40,7 +37,7 @@ export function ToolCard({
       {/* Middle: Title & Short 1–2 Line Subtitle */}
       <div className="min-w-0 flex-1">
         {showCategoryLabel && (
-          <p className={`text-[11px] font-bold leading-none mb-1 ${category.accentText}`}>
+          <p className={`mb-1 text-[11px] font-bold leading-none ${category.accentText}`}>
             {t[category.shortNameKey]}
           </p>
         )}
@@ -54,7 +51,7 @@ export function ToolCard({
 
       {/* Right: Subtle Chevron Arrow */}
       <ChevronRight
-        className="h-4 w-4 shrink-0 text-slate-300 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-slate-700 dark:text-slate-600 dark:group-hover:text-slate-200"
+        className="h-4 w-4 shrink-0 text-slate-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200"
         aria-hidden="true"
       />
     </Link>

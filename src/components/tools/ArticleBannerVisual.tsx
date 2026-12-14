@@ -1,18 +1,14 @@
 import {
-  Check,
   CheckCircle2,
-  Download,
   Lock,
   ShieldCheck,
   Smartphone,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
 import { CATEGORY_MAP } from '../../data/categories';
 import type { ArticleVisualVariant } from '../../data/toolSeoContent';
 import type { ToolIconName } from '../../data/tools';
-import { downloadGeneratedCardPng } from '../../utils/downloadAsset';
 import { ToolIcon } from '../ToolIcon';
 
 interface ArticleBannerVisualProps {
@@ -21,66 +17,35 @@ interface ArticleBannerVisualProps {
   variant: ArticleVisualVariant;
   toolName: string;
   articleTitle?: string;
-  downloadable?: boolean;
 }
 
 /**
  * Clean, bespoke visual banner slot for tool article cards & /blog cards.
- * Supports optional one-click PNG download directly from the banner corner.
  */
 export function ArticleBannerVisual({
   category,
   icon,
   variant,
   toolName,
-  articleTitle,
-  downloadable = true,
 }: ArticleBannerVisualProps) {
   const cat = CATEGORY_MAP[category];
-  const [downloaded, setDownloaded] = useState(false);
-
-  const handleDownloadBanner = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const safeSlug = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    downloadGeneratedCardPng({
-      filename: `tveezal-sutra-${safeSlug}-${variant}.png`,
-      accentHex: cat.hex,
-      accentTextHex: category === 'image' ? '#0F172A' : '#FFFFFF',
-      categoryLabel: `TVEEZAL SUTRA GUIDE · ${toolName.toUpperCase()}`,
-      title: articleTitle ?? `${toolName} Browser Guide`,
-      subtitle:
-        '100% client-side browser utility guide—fast, clean, and private on every device.',
-      steps: [
-        `Open ${toolName} with zero login`,
-        'Process files locally on your device',
-        'Export crisp, watermark-free results',
-      ],
-    });
-    setDownloaded(true);
-    window.setTimeout(() => setDownloaded(false), 1800);
-  };
 
   return (
     <div
       className={`relative aspect-[16/10] w-full overflow-hidden border-b border-slate-100 bg-gradient-to-br dark:border-slate-800/80 ${cat.accentTintGradient}`}
+      aria-hidden="true"
     >
       {/* Subtle geometric radial bloom */}
       <div
         className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full opacity-25 blur-2xl dark:opacity-20"
         style={{ backgroundColor: cat.hex }}
-        aria-hidden="true"
       />
       <div
         className="pointer-events-none absolute -bottom-10 -start-10 h-32 w-32 rounded-full opacity-15 blur-2xl dark:opacity-15"
         style={{ backgroundColor: cat.hex }}
-        aria-hidden="true"
       />
 
-      <div
-        className="relative flex h-full w-full items-center justify-center p-5"
-        aria-hidden="true"
-      >
+      <div className="relative flex h-full w-full items-center justify-center p-5">
         {variant === 'workflow' && (
           <div className="flex w-full max-w-[230px] items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/95 p-3.5 shadow-sm dark:border-slate-700/80 dark:bg-slate-900/95">
             <span
@@ -213,29 +178,6 @@ export function ArticleBannerVisual({
           </div>
         )}
       </div>
-
-      {/* Subtle corner download button for exporting the guide graphic as PNG */}
-      {downloadable && (
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={handleDownloadBanner}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              handleDownloadBanner(e as unknown as React.MouseEvent);
-            }
-          }}
-          aria-label={`Download visual for ${articleTitle ?? toolName}`}
-          title="Download visual (PNG)"
-          className="absolute bottom-2.5 end-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 text-slate-700 shadow-xs backdrop-blur-xs transition-colors hover:bg-white hover:text-slate-950 cursor-pointer dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          {downloaded ? (
-            <Check className="h-3.5 w-3.5 text-[#43A047]" aria-hidden="true" />
-          ) : (
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </span>
-      )}
     </div>
   );
 }

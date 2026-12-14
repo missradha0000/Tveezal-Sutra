@@ -23,7 +23,7 @@ import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
 import { CATEGORIES, type CategoryId } from '../data/categories';
 import { getToolsByCategory } from '../data/tools';
-import { BrandMonogram } from './BrandLogo';
+import { BrandMonogram, BrandWordmark } from './BrandLogo';
 import { ToolIcon } from './ToolIcon';
 
 /** Five direct popular tool quick-launch links shown in desktop top navigation */
@@ -168,12 +168,10 @@ export function Header() {
           <div className="flex items-center gap-4 lg:gap-5 shrink-0">
             <Link
               to="/"
-              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5]"
+              className="flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E88E5]"
             >
-              <BrandMonogram size={32} />
-              <span className="font-display text-[19px] font-bold tracking-tight text-slate-900 dark:text-white">
-                Tveezal Sutra
-              </span>
+              <BrandMonogram size={36} />
+              <BrandWordmark />
             </Link>
 
             {/* Desktop "Tools ▾" Grid Button (md and above) */}
@@ -442,12 +440,10 @@ export function Header() {
                 <Link
                   to="/"
                   onClick={closeDrawer}
-                  className="flex items-center gap-2.5 whitespace-nowrap"
+                  className="flex items-center gap-2 whitespace-nowrap"
                 >
-                  <BrandMonogram size={26} />
-                  <span className="font-display text-base font-extrabold tracking-tight text-slate-950 dark:text-white">
-                    Tveezal Sutra
-                  </span>
+                  <BrandMonogram size={30} />
+                  <BrandWordmark size="sm" />
                 </Link>
               )}
 

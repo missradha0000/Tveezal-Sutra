@@ -1,15 +1,6 @@
-import {
-  ArrowDown,
-  Check,
-  CheckCircle2,
-  Download,
-  Lock,
-  MonitorSmartphone,
-} from 'lucide-react';
-import { useState } from 'react';
+import { ArrowDown, CheckCircle2, Lock, MonitorSmartphone } from 'lucide-react';
 import { CATEGORY_MAP } from '../../data/categories';
 import type { ToolDefinition } from '../../data/tools';
-import { downloadGeneratedCardPng } from '../../utils/downloadAsset';
 import { ToolIcon } from '../ToolIcon';
 
 interface ToolHowToVisualProps {
@@ -18,29 +9,9 @@ interface ToolHowToVisualProps {
 
 /**
  * Crisp side visual panel paired with Section B ("How to Use [Tool Name]").
- * Includes a clean one-click download button exporting a high-DPI PNG workflow graphic.
  */
 export function ToolHowToVisual({ tool }: ToolHowToVisualProps) {
   const category = CATEGORY_MAP[tool.category];
-  const [downloaded, setDownloaded] = useState(false);
-
-  const handleDownloadVisual = () => {
-    downloadGeneratedCardPng({
-      filename: `tveezal-sutra-${tool.slug}-workflow.png`,
-      accentHex: category.hex,
-      accentTextHex: tool.category === 'image' ? '#0F172A' : '#FFFFFF',
-      categoryLabel: `${tool.category.toUpperCase()} SUITE · HOW TO USE`,
-      title: `How to Use ${tool.name}`,
-      subtitle: tool.shortDesc,
-      steps: [
-        `Input: ${tool.inputHint}`,
-        'Run locally inside your browser tab',
-        `Output: ${tool.outputHint}`,
-      ],
-    });
-    setDownloaded(true);
-    window.setTimeout(() => setDownloaded(false), 1800);
-  };
 
   return (
     <div className="relative mx-auto w-full max-w-md lg:max-w-none">
@@ -138,30 +109,10 @@ export function ToolHowToVisual({ tool }: ToolHowToVisualProps) {
           </div>
         </div>
 
-        {/* Quiet bottom caption + Download Visual button */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800/80">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Files stay on your device
-          </p>
-          <button
-            type="button"
-            onClick={handleDownloadVisual}
-            aria-label={`Download ${tool.name} workflow visual`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50 px-3.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-          >
-            {downloaded ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#43A047]" aria-hidden="true" />
-                <span>Saved PNG</span>
-              </>
-            ) : (
-              <>
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download Visual</span>
-              </>
-            )}
-          </button>
-        </div>
+        {/* Quiet bottom caption */}
+        <p className="mt-6 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+          Files stay on your device · Zero login required
+        </p>
       </div>
     </div>
   );

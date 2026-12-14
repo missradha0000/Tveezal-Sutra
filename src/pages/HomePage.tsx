@@ -346,7 +346,7 @@ export function HomePage() {
                           type="button"
                           onClick={() => toggleMobileCategory(cat.id)}
                           aria-expanded={isExpanded}
-                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap shrink-0 ${cat.solidButton}`}
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3.5 py-1.5 text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap shrink-0 ${cat.solidButton}`}
                         >
                           <span>
                             {isExpanded ? t.showLess : `${t.seeAll} (${catTools.length})`}
